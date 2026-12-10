@@ -1,11 +1,12 @@
-﻿import sys
+﻿import json
+import sys
 from pathlib import Path
 
 import pytest
 from scipy.stats import poisson
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from dz11.src.solution import calculate
+from dz11.src.solution import main, calculate
 
 EXPECTED = {
     "Gt_dB": "106.15", "Gr_dB": "117.52", "theta_urad": "13.94",
@@ -44,3 +45,15 @@ def test_variant_ten_minimal_photon_threshold_and_station_count():
     assert 1 - 0.45**(count - 1) < 0.99 <= 1 - 0.45**count
     assert len(height) == len(profile) == 30_001
 
+
+def test_submission_json(tmp_path, monkeypatch):
+    output = tmp_path / "result_dz11.json"
+    monkeypatch.setattr(sys, "argv", [
+        "solution.py", "--dz", "dz11", "--variant", "10", "--json", str(output),
+    ])
+    main()
+    document = json.loads(output.read_text(encoding="utf-8"))
+    expected = calculate(10)[0]
+    assert document["dz"] == "dz11"
+    assert document["variant"] == 10
+    assert document["values"] == pytest.approx(expected)

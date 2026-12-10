@@ -1,10 +1,11 @@
-﻿import sys
+﻿import json
+import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from dz10.src.solution import calculate
+from dz10.src.solution import main, calculate
 
 EXPECTED = {
     "K": "3.981", "P_ray10": "0.09516", "P_rice10": "0.01646",
@@ -34,3 +35,15 @@ def test_variant_ten_doppler_and_phase_comparison():
     assert len(time) == errors.shape[0] == 2397
     assert (1 <= motion[-1]).all() and (motion[-1] <= 400).all()
 
+
+def test_submission_json(tmp_path, monkeypatch):
+    output = tmp_path / "result_dz10.json"
+    monkeypatch.setattr(sys, "argv", [
+        "solution.py", "--dz", "dz10", "--variant", "10", "--json", str(output),
+    ])
+    main()
+    document = json.loads(output.read_text(encoding="utf-8"))
+    expected = calculate(10)[0]
+    assert document["dz"] == "dz10"
+    assert document["variant"] == 10
+    assert document["values"] == pytest.approx(expected)

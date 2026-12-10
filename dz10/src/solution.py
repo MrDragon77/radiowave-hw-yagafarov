@@ -179,7 +179,8 @@ def main():
     result, phase, motion = calculate(args.variant)
     target = args.json or RESULTS / "result_dz10.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(result, indent=2, allow_nan=False)
+    document = {"dz": args.dz, "variant": args.variant, "values": result}
+    payload = json.dumps(document, indent=2, allow_nan=False)
     target.write_text(payload + "\n", encoding="utf-8")
     if args.save:
         save_outputs(args.variant, result, phase, motion)

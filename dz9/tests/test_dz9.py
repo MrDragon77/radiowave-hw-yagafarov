@@ -1,10 +1,11 @@
-﻿import sys
+﻿import json
+import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from dz9.src.solution import calculate, detect, power
+from dz9.src.solution import main, calculate, detect, power
 
 # Values and displayed precision from the assignment's variant-0 table.
 CONTROL = {
@@ -42,3 +43,15 @@ def test_variant_ten_boundary_and_detection_targets():
     for index, key in enumerate(("EN0_req_nc", "EN0_req_known", "EN0_req_ray")):
         assert detect(power(result[key]))[index] == pytest.approx(0.9)
 
+
+def test_submission_json(tmp_path, monkeypatch):
+    output = tmp_path / "result_dz9.json"
+    monkeypatch.setattr(sys, "argv", [
+        "solution.py", "--dz", "dz9", "--variant", "10", "--json", str(output),
+    ])
+    main()
+    document = json.loads(output.read_text(encoding="utf-8"))
+    expected = calculate(10)
+    assert document["dz"] == "dz9"
+    assert document["variant"] == 10
+    assert document["values"] == pytest.approx(expected)
